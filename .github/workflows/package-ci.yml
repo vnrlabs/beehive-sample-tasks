@@ -1,0 +1,17 @@
+name: sample-tasks checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    uses: vnrlabs/beehive-workflows/.github/workflows/package-ci.yml@ff20dc12471b0a3b54e1b4ef6d80b04f05d4ee2e
+    with:
+      working-directory: tests/ci
+      runtime-matrix: '{"include":[{"php":"8.5"}]}'
+      extensions: pdo_sqlite

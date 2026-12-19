@@ -18,7 +18,7 @@ final class TaskStorageTest extends TestCase
     public function test_task_schema_round_trips_dates_and_preserves_soft_deleted_account_links(): void
     {
         $this->withDatabase(function (): void {
-            $accounts = require dirname(__DIR__, 2).'/user-management/database/migrations/2026_12_12_000000_create_local_users.php';
+            $accounts = require \Composer\InstalledVersions::getInstallPath('vnrlabs/user-management').'/database/migrations/2026_12_12_000000_create_local_users.php';
             $accounts->up();
             $migration = require __DIR__.'/../database/migrations/2026_12_13_000001_create_sample_tasks.php';
             $migration->up();

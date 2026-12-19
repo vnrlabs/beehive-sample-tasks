@@ -1,0 +1,15 @@
+{
+    "name": "example/sample-tasks-migration-fixture",
+    "description": "Standalone migration test fixture.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "~8.5.0"
+    },
+    "scripts": {
+        "test": [
+            "composer --working-dir=../.. validate --strict",
+            "sh stage-dependencies.sh"
+        ]
+    }
+}

@@ -11,7 +11,7 @@ $repositories = [];
 foreach (["sample-tasks", "user-management", "platform-audit-laravel", "platform-contracts", "platform-hook-contracts"] as $name) {
     $repositories[] = [
         "type" => "path",
-        "url" => dirname($root)."/".$name,
+        "url" => $name === "sample-tasks" ? $root : $argv[2]."/".$name,
         "options" => ["versions" => ["vnrlabs/".$name => "1.x-dev"]],
     ];
 }
@@ -23,7 +23,7 @@ echo json_encode([
     "minimum-stability" => "dev",
     "prefer-stable" => true,
 ], JSON_THROW_ON_ERROR);
-' "$package_dir" > composer.json
+' "$package_dir" "${BEEHIVE_TEST_DEPENDENCIES:?Run composer --working-dir=tests/ci test or point BEEHIVE_TEST_DEPENDENCIES to staged checkouts}" > composer.json
 composer install --no-interaction --no-progress
 mkdir -p bootstrap/cache config
 vendor/bin/phpunit --fail-on-risky --bootstrap vendor/autoload.php "$package_dir/tests"

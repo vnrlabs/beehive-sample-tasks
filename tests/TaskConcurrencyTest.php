@@ -28,7 +28,7 @@ final class TaskConcurrencyTest extends TestCase
         $worker = null;
         $pipes = [];
         try {
-            (require dirname(__DIR__, 2).'/user-management/database/migrations/2026_12_12_000000_create_local_users.php')->up();
+            (require \Composer\InstalledVersions::getInstallPath('vnrlabs/user-management').'/database/migrations/2026_12_12_000000_create_local_users.php')->up();
             (require __DIR__.'/../database/migrations/2026_12_13_000001_create_sample_tasks.php')->up();
             foreach (['fixture_audits', 'fixture_events'] as $table) {
                 $db->getSchemaBuilder()->create($table, static fn (Blueprint $schema) => $schema->string('action'));

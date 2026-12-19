@@ -4,7 +4,7 @@ Install `vnrlabs/sample-tasks` in a PHP 8.5 and Laravel 13 host. Laravel discove
 
 Publish the config with `php artisan vendor:publish --tag=sample-tasks-config`. Pagination defaults to 25 with a maximum of 100. Set a positive default no greater than the configured maximum. Invalid configuration raises a localized exception key.
 
-Run `composer validate --strict --no-check-lock` and `composer test` from this directory to check the package in a standalone host.
+Run `composer validate --strict --no-check-lock` and `composer --working-dir=tests/ci test` from this directory to check the package in a standalone host.
 
 ## Task storage
 
@@ -20,7 +20,7 @@ Bind the host's `AuditRecorder` to write through the same Laravel connection and
 
 Combined forms can submit an `extensions` map in the create or update DTO. Use a dotted namespace such as `example.estimate` with a bounded map of ordinary JSON-safe input. The `sample-tasks.extensions.persist` filter receives the locked or newly saved task ID, operation, connection name, submitted maps and shared hook context. Each contributor must authorize and validate its own namespace, verify it uses the same connection and active transaction, then append its namespace to the acknowledgement list. It owns its own persistence and audit. An exception or incomplete acknowledgement rolls the combined save back.
 
-Run the concurrency check by setting `TASK_TEST_PG_HOST`, `TASK_TEST_PG_DATABASE`, `TASK_TEST_PG_USER` and `TASK_TEST_PG_PASSWORD` when running `composer test` against a dedicated PostgreSQL test database. The user needs permission to create a disposable schema. The test verifies a second transaction waits on a PostgreSQL lock and produces no second completion audit or event.
+Run the concurrency check by setting `TASK_TEST_PG_HOST`, `TASK_TEST_PG_DATABASE`, `TASK_TEST_PG_USER` and `TASK_TEST_PG_PASSWORD` when running `composer --working-dir=tests/ci test` against a dedicated PostgreSQL test database. The user needs permission to create a disposable schema. The test verifies a second transaction waits on a PostgreSQL lock and produces no second completion audit or event.
 
 Opt in to the action availability example from a host service provider that uses the hook runtime:
 
@@ -65,7 +65,7 @@ Subscribers can listen for `TaskCreated`, `TaskUpdated`, `TaskAssignmentChanged`
 
 Extensions can also expose their own protected operations and forms. For combined forms, keep namespaced inputs separate from core attributes and use the same transaction for extension writes and required audits. Acknowledgements must omit namespaces absent from the request. Extension-only saves do not touch core timestamps or emit core lifecycle events.
 
-The [API](../../BRD/12-sample-tasks-api.md) and [UI](../../BRD/13-sample-tasks-ui.md) adapters own request validation, slot wiring and form submission. [BRD-14](../../BRD/14-platform-app.md) owns actual composition with the selected recorder, [Comments](../../BRD/29-entity-comments.md) and [Task Estimation](../../BRD/30-sample-tasks-estimation.md).
+The [API] and [UI] adapters own request validation, slot wiring and form submission. [BRD-14] owns actual composition with the selected recorder, [Comments] and [Task Estimation].
 
 ## Contextual account names
 
@@ -95,4 +95,8 @@ Use bound values and the task connection. Add global-search alternatives only to
 
 Use the separate `sample-tasks.task.enrich` filter for page-only display fields. It cannot overwrite a query-owned field. Detail reads and the dashboard summary use their existing paths.
 
-The [integration fixture](tests/TaskIntegratedListingTest.php) demonstrates this pattern across two pages. It aggregates visible estimates before joining, applies an authorized filter and sort, and adds a search alternative inside the shared group. A separate batched comments contribution supplies display counts after pagination. Run `composer test` to verify both contributors and the base listing without either one.
+The [integration fixture](tests/TaskIntegratedListingTest.php) demonstrates this pattern across two pages. It aggregates visible estimates before joining, applies an authorized filter and sort, and adds a search alternative inside the shared group. A separate batched comments contribution supplies display counts after pagination. Run `composer --working-dir=tests/ci test` to verify both contributors and the base listing without either one.
+
+## Standalone CI
+
+Run `composer --working-dir=tests/ci test` with PHP 8.5, Git and Composer. The test fixture fetches the pinned standalone dependencies into a temporary directory. Development aliases exist only in the clean consumer fixture. See [migration provenance](MIGRATION_PROVENANCE.md) for the original source revision.
