@@ -1,0 +1,39 @@
+name: Release Sample Tasks
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Approved full commit SHA
+        required: true
+        type: string
+      version:
+        description: SemVer without the v prefix
+        required: true
+        type: string
+      publish:
+        description: Request approval to publish
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: vnrlabs/beehive-workflows/.github/workflows/package-release.yml@0d028c67c84a89bcd4c3b4b9a9b16bc5672c1852
+    with:
+      package: vnrlabs/sample-tasks
+      destination: vnrlabs/beehive-sample-tasks
+      commit: ${{ inputs.commit }}
+      version: ${{ inputs.version }}
+      channel: packagist
+      publish: ${{ inputs.publish }}
+      solo-maintainer: true
+      runtime-matrix: '{"include":[{"php":"8.5"}]}'
+      php-version: '8.5'
+      extensions: pdo_sqlite
+      approved-licenses: '["MIT","BSD-3-Clause","Apache-2.0"]'
+      required-files: '["config","database/migrations","resources/lang","src"]'

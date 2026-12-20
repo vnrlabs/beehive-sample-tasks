@@ -10,8 +10,36 @@ permissions:
 
 jobs:
   package:
-    uses: vnrlabs/beehive-workflows/.github/workflows/package-ci.yml@ff20dc12471b0a3b54e1b4ef6d80b04f05d4ee2e
+    uses: vnrlabs/beehive-workflows/.github/workflows/package-ci.yml@0d028c67c84a89bcd4c3b4b9a9b16bc5672c1852
     with:
-      working-directory: tests/ci
       runtime-matrix: '{"include":[{"php":"8.5"}]}'
       extensions: pdo_sqlite
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: audit_fixture
+          POSTGRES_USER: fixture
+          POSTGRES_PASSWORD: fixture-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fixture -d audit_fixture"
+          --health-interval 10s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@fcafdd6392932010c2bd5094439b8e33be2a8a09
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite, pdo_pgsql
+          tools: composer:v2
+          coverage: none
+      - name: Verify PostgreSQL concurrency
+        env:
+          TASK_TEST_PG_HOST: 127.0.0.1
+        run: composer test
